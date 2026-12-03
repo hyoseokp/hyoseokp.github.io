@@ -52,7 +52,7 @@ p{margin:0; max-width:68ch}
 .themes p{color:var(--muted); font-size:.98rem}
 .themes .wide{grid-column:1 / -1}
 .project{display:grid; grid-template-columns:1fr 1.1fr; gap:28px; align-items:center; background:var(--panel); border:1px solid var(--rule); border-radius:12px; padding:22px}
-.project img{border-radius:8px; border:1px solid var(--rule)}
+.project img{border-radius:8px; border:1px solid var(--rule); background:#fff}
 .project .body{display:grid; gap:10px}
 .pubs{list-style:none; margin:0; padding:0; display:grid; gap:18px}
 .pubs li{display:grid; grid-template-columns:64px 1fr; gap:16px}
@@ -95,6 +95,7 @@ footer{color:var(--muted); font-size:.88rem; border-top:1px solid var(--rule); p
       <li><a href="https://scholar.google.com/citations?user=zQg7LuwAAAAJ">Google Scholar</a></li>
       <li><a href="https://github.com/hyoseokp">GitHub</a></li>
       <li><a href="https://hyoseokp.github.io/TorchFDTD/">TorchFDTD</a></li>
+      <li><a href="https://hyoseokp.github.io/SPECTRA-RCWA/">SPECTRA-RCWA</a></li>
     </ul>
   </aside>
 
@@ -107,7 +108,7 @@ footer{color:var(--muted); font-size:.88rem; border-top:1px solid var(--rule); p
     <section id="about">
       <h2>About</h2>
       <p class="lead">I design optical devices that are judged by what a downstream system can do with the light: an image sensor, a neural network or a display. My work combines metasurface inverse design, information-based objectives and GPU full-wave simulation.</p>
-      <p>More broadly, I work in computational physics: I write GPU solvers and differentiable simulations for problems in and beyond optics, from Maxwell's equations to shallow-water flood modelling.</p>
+      <p>More broadly, I work in computational physics: I write GPU solvers and differentiable simulations for problems in and beyond optics, from Maxwell's equations to shallow-water flood modelling and the orbits of wide binary stars.</p>
       <p>I work with Prof. Yeonsang Park in the Department of Physics at Chungnam National University.</p>
     </section>
 
@@ -116,9 +117,9 @@ footer{color:var(--muted); font-size:.88rem; border-top:1px solid var(--rule); p
       <div class="themes">
         <div><span class="eq">λ-sorted light → R, G, B pixels</span><h3>Metasurface color routers</h3><p>Pixel-scale routers that sort light by color onto image-sensor pixels, optimized for imaging information and inverse-designed with deep-learning-accelerated search.</p></div>
         <div><span class="eq">max I(scene; sensor)</span><h3>Information-optimized metalenses</h3><p>Color metalenses for cameras whose design objective is the information the sensor receives about the scene, not a single focal spot.</p></div>
-        <div><span class="eq">∂J/∂ε ∝ Re(E · E<sub>adj</sub>)</span><h3>GPU full-wave inverse design</h3><p>Differentiable FDTD with discrete adjoints and host-streamed execution, used to design freeform metasurfaces at full aperture.</p></div>
+        <div><span class="eq">∂J/∂ε ∝ Re(E · E<sub>adj</sub>)</span><h3>GPU full-wave inverse design</h3><p>Differentiable FDTD whose adjoint reconstructs fields backwards on overlapping GPU tiles, used to optimize freeform metasurfaces 100 to 200 µm across, and an eigendecomposition-free GPU RCWA for periodic structures.</p></div>
         <div><span class="eq">softmax(x)ᵢ = eˣⁱ / Σⱼ eˣʲ</span><h3>Photonic computing</h3><p>Thin-film lithium niobate microring cascades that approximate the exponential for softmax, and photonic block selection for long-context language-model inference.</p></div>
-        <div class="wide"><span class="eq">∂h/∂t + ∇ · (h<b>u</b>) = 0</span><h3>Computational physics</h3><p>GPU numerical methods beyond a single application: finite-difference time-domain electromagnetics, discrete adjoints for gradient-based design, and a GPU shallow-water solver used to reconstruct the 2026 Bhote Koshi–Trishuli flood in Nepal.</p></div>
+        <div class="wide"><span class="eq">∂h/∂t + ∇ · (h<b>u</b>) = 0</span><h3>Computational physics</h3><p>GPU numerical methods beyond a single application: finite-difference time-domain electromagnetics, discrete adjoints for gradient-based design, a GPU shallow-water solver used to reconstruct the 2026 Bhote Koshi–Trishuli flood in Nepal, and 3D orbit modelling for wide-binary tests of gravity.</p></div>
       </div>
     </section>
 
@@ -131,6 +132,14 @@ footer{color:var(--muted); font-size:.88rem; border-top:1px solid var(--rule); p
           <p><a href="https://hyoseokp.github.io/TorchFDTD/">Project page</a> · <a href="https://github.com/hyoseokp/TorchFDTD">GitHub</a> · <a href="https://arxiv.org/abs/2609.30039">arXiv:2609.30039</a></p>
         </div>
         <img src="assets/metalens-volume-poster.png" alt="Electric-field wavefronts focusing above a pillar metalens, computed with TorchFDTD">
+      </div>
+      <div class="project">
+        <div class="body">
+          <h3>SPECTRA-RCWA</h3>
+          <p>Open-source differentiable RCWA for PyTorch that needs no eigendecomposition. It solves many wavelengths and incidence angles as one GPU batch and returns the gradient for every pattern pixel from one adjoint field. MIT licensed and installable with <code>pip install spectra-rcwa</code>.</p>
+          <p><a href="https://hyoseokp.github.io/SPECTRA-RCWA/">Project page</a> · <a href="https://github.com/hyoseokp/SPECTRA-RCWA">GitHub</a> · <a href="https://arxiv.org/abs/2611.30305">arXiv:2611.30305</a></p>
+        </div>
+        <img src="assets/spectra-rcwa-concept.png" alt="Modal RCWA diagonalises each solve in turn, while SPECTRA-RCWA forms the layer functions for the whole batch by matrix products; time and memory for 144 solves on one RTX 5090 compared with other GPU RCWA codes" loading="lazy">
       </div>
     </section>
 
@@ -164,13 +173,21 @@ footer{color:var(--muted); font-size:.88rem; border-top:1px solid var(--rule); p
       <h2>Publications</h2>
       <ol class="pubs">
         <li><span class="year">2026</span><div>
+          <div class="pub-title">SPECTRA-RCWA: A spectral propagation engine for coupled-wave theory with recursive admittance<span class="tag">Preprint</span></div>
+          <div class="authors"><b>H. Park</b></div>
+          <div class="venue"><a href="https://arxiv.org/abs/2611.30305">arXiv:2611.30305</a></div></div></li>
+        <li><span class="year">2026</span><div>
+          <div class="pub-title">On the proper 3D modeling of orbits in wide binary gravity tests<span class="tag">Preprint</span></div>
+          <div class="authors">K.-H. Chae, <b>H. Park</b>, Y. Yoon</div>
+          <div class="venue"><a href="https://arxiv.org/abs/2610.40388">arXiv:2610.40388</a></div></div></li>
+        <li><span class="year">2026</span><div>
+          <div class="pub-title">Inverse design of large-scale freeform meta-optics by breaking the memory wall of full-wave simulation<span class="tag">Preprint</span></div>
+          <div class="authors"><b>H. Park</b>, Y. Park</div>
+          <div class="venue"><a href="https://arxiv.org/abs/2609.30039">arXiv:2609.30039</a></div></div></li>
+        <li><span class="year">2026</span><div>
           <div class="pub-title">Metasurface color routers inverse-designed with a deep-learning-accelerated genetic algorithm for high-efficiency imaging<span class="tag journal">Journal</span></div>
           <div class="authors"><b>H. Park</b>, S. Kim, D.-Y. Choi, Y. Park, M. Lee</div>
           <div class="venue"><i>Reports on Progress in Physics</i> 89(9), 097901</div></div></li>
-        <li><span class="year">2026</span><div>
-          <div class="pub-title">TorchFDTD: GPU-accelerated finite-difference time-domain simulation with discrete adjoints and host-streamed execution for photonic inverse design<span class="tag">Preprint</span></div>
-          <div class="authors"><b>H. Park</b></div>
-          <div class="venue"><a href="https://arxiv.org/abs/2609.30039">arXiv:2609.30039</a></div></div></li>
         <li><span class="year">2026</span><div>
           <div class="pub-title">Information-optimized color metalenses for camera imaging<span class="tag">Preprint</span></div>
           <div class="authors"><b>H. Park</b>, Y. Park</div>
@@ -198,7 +215,7 @@ footer{color:var(--muted); font-size:.88rem; border-top:1px solid var(--rule); p
       </ol>
     </section>
 
-    <footer>Publication list follows <a href="https://scholar.google.com/citations?user=zQg7LuwAAAAJ">Google Scholar</a> as of October 2026.</footer>
+    <footer>Publication list follows <a href="https://scholar.google.com/citations?user=zQg7LuwAAAAJ">Google Scholar</a> as of December 2026.</footer>
   </main>
 </div>
 <script>
