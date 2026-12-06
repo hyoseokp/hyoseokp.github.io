@@ -1,0 +1,43 @@
+name: Timestamp the December 2026 Szabo article
+on:
+  push:
+    branches: [proof/szabo-december-2026]
+    paths: [.github/workflows/timestamp-szabo.yml]
+permissions:
+  contents: read
+jobs:
+  stamp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c13de2e918aa07a9944e59250bb6af44bfda5f7e
+          persist-credentials: false
+      - name: Stamp and verify the publication manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir proof
+          sha256sum -- _posts/2026-12-06-szabo-satoshi.html _posts/2026-12-06-szabo-satoshi-en.html blog/szabo-satoshi/article.pdf en/blog/szabo-satoshi/article.pdf > proof/SHA256SUMS
+          sha256sum -c proof/SHA256SUMS
+          cd proof
+          openssl ts -query -data SHA256SUMS -sha256 -cert -out request.tsq
+          curl -fsSL --retry 2 --retry-all-errors --max-time 20 -H 'Content-Type: application/timestamp-query' --data-binary @request.tsq https://freetsa.org/tsr -o timestamp.tsr
+          curl -fsSL --retry 2 --max-time 20 https://freetsa.org/files/cacert.pem -o freetsa-ca.pem
+          pin=2151b61137ffa86bf664691ba67e7da0b19f98c758e3d228d5d8ebf27e044438
+          pem=$(sha256sum freetsa-ca.pem | cut -d' ' -f1)
+          der=$(openssl x509 -in freetsa-ca.pem -outform DER | sha256sum | cut -d' ' -f1)
+          if [[ "$pem" != "$pin" && "$der" != "$pin" ]]; then echo "Unexpected root certificate"; exit 1; fi
+          openssl ts -verify -in timestamp.tsr -queryfile request.tsq -CAfile freetsa-ca.pem
+          openssl ts -verify -in timestamp.tsr -data SHA256SUMS -CAfile freetsa-ca.pem
+          openssl ts -reply -in timestamp.tsr -text > timestamp.txt
+          cat timestamp.txt
+          for f in SHA256SUMS timestamp.tsr freetsa-ca.pem timestamp.txt; do
+            printf 'PROOF:%s:%s\n' "$f" "$(base64 -w0 "$f")"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: szabo-timestamp
+          path: proof/
+          retention-days: 7
