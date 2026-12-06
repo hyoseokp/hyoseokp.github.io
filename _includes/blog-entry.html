@@ -1,27 +1,27 @@
-{% assign entry = include.entry %}
+{% assign entry = include.entry %}{% assign lang = entry.lang | default: 'ko' %}
 <article class="entry" lang="{{ entry.lang | default: 'ko' | escape }}">
   <header class="entry-header">
     <div class="dateline">
-      <time datetime="{{ entry.date | date: '%Y-%m-%d' }}">{{ entry.date | date: '%Y년 %m월 %d일' }}</time>
+      <time datetime="{{ entry.date | date: '%Y-%m-%d' }}">{% if lang == 'en' %}{{ entry.date | date: '%B %-d, %Y' }}{% else %}{{ entry.date | date: '%Y년 %m월 %d일' }}{% endif %}</time>
       {% if entry.topic %}<span>{{ entry.topic | escape }}</span>{% endif %}
     </div>
     <h1><a href="{{ entry.url | relative_url }}">{{ entry.title | escape }}</a></h1>
     {% if entry.subtitle %}<p class="subtitle">{{ entry.subtitle | escape }}</p>{% endif %}
-    {% if entry.pdf %}<a class="pdf-link" href="{{ entry.pdf | relative_url }}">원문 PDF</a>{% endif %}
+    {% if entry.pdf %}<a class="pdf-link" href="{{ entry.pdf | relative_url }}">{% if lang == 'en' %}Download PDF{% else %}원문 PDF{% endif %}</a>{% endif %}
   </header>
   {% if entry.chapters %}
   <details class="contents">
-    <summary>목차</summary>
+    <summary>{% if lang == 'en' %}Contents{% else %}목차{% endif %}</summary>
     <ol>
       {% for chapter in entry.chapters %}
       <li><a href="#section-{{ forloop.index }}">{{ chapter | escape }}</a></li>
       {% endfor %}
     </ol>
-    <a href="#references">참고문헌 및 원사료</a>
+    <a href="#references">{% if lang == 'en' %}References and primary sources{% else %}참고문헌 및 원사료{% endif %}</a>
   </details>
   {% endif %}
   <div class="prose">
     {{ include.body }}
   </div>
-  <footer><a href="#reading">맨 위로 ↑</a></footer>
+  <footer><a href="#reading">{% if lang == 'en' %}Back to top ↑{% else %}맨 위로 ↑{% endif %}</a></footer>
 </article>

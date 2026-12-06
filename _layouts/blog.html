@@ -1,25 +1,46 @@
 <!doctype html>
 <html lang="{{ page.lang | default: 'ko' | escape }}">
 <head>
+  {% assign lang = page.lang | default: 'ko' %}
+  {% if lang == 'en' %}
+    {% assign blog_url = '/en/blog/' %}
+    {% assign posts = site.posts | where: 'lang', 'en' %}
+    {% assign en_url = page.url %}{% assign ko_url = page.alternate %}
+  {% else %}
+    {% assign blog_url = '/blog/' %}
+    {% assign posts = site.posts | where_exp: 'item', "item.lang != 'en'" %}
+    {% assign ko_url = page.url %}{% assign en_url = page.alternate %}
+  {% endif %}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page.title | escape }} · Hyoseok Park</title>
   {% if page.description %}<meta name="description" content="{{ page.description | escape }}">{% endif %}
   <link rel="canonical" href="https://hyoseokp.github.io{{ page.url }}">
+  {% if page.alternate %}
+  <link rel="alternate" hreflang="en" href="{{ en_url | absolute_url }}">
+  <link rel="alternate" hreflang="ko" href="{{ ko_url | absolute_url }}">
+  <script src="{{ '/assets/blog-language.js' | relative_url }}"></script>
+  {% endif %}
   <link rel="stylesheet" href="{{ '/assets/blog.css' | relative_url }}">
 </head>
 <body>
-  <a class="skip" href="#reading">본문으로</a>
+  <a class="skip" href="#reading">{% if lang == 'en' %}Skip to article{% else %}본문으로{% endif %}</a>
   <div class="blog-page">
     <aside class="sidebar">
       <a class="owner" href="{{ '/' | relative_url }}" lang="en">Hyoseok Park</a>
-      <nav class="site-links" aria-label="사이트 메뉴">
-        <a href="{{ '/' | relative_url }}" lang="en">Home</a>
-        <a href="{{ '/blog/' | relative_url }}" class="blog-link" {% if page.url == '/blog/' %}aria-current="page"{% else %}aria-current="location"{% endif %} lang="en">Blog</a>
+      <nav class="site-links" aria-label="{% if lang == 'en' %}Site navigation{% else %}사이트 메뉴{% endif %}">
+        <a href="{{ '/' | relative_url }}" lang="{{ lang }}">{% if lang == 'en' %}Home{% else %}홈{% endif %}</a>
+        <a href="{{ blog_url | relative_url }}" class="blog-link" {% if page.url == blog_url %}aria-current="page"{% else %}aria-current="location"{% endif %} lang="{{ lang }}">{% if lang == 'en' %}Blog{% else %}블로그{% endif %}</a>
       </nav>
+      {% if page.alternate %}
+      <nav class="language-picker" aria-label="Language / 언어">
+        <a lang="en" hreflang="en" href="{{ en_url | relative_url }}?lang=en"{% if lang == 'en' %} aria-current="true"{% endif %}>English</a>
+        <a lang="ko" hreflang="ko" href="{{ ko_url | relative_url }}?lang=ko"{% if lang == 'ko' %} aria-current="true"{% endif %}>한국어</a>
+      </nav>
+      {% endif %}
       <details class="archive" open>
-        <summary>글 보관함</summary>
-        {% assign years = site.posts | group_by_exp: 'post', "post.date | date: '%Y'" %}
+        <summary>{% if lang == 'en' %}Archive{% else %}글 보관함{% endif %}</summary>
+        {% assign years = posts | group_by_exp: 'post', "post.date | date: '%Y'" %}
         {% for year in years %}
         <p class="archive-year">{{ year.name }}</p>
         <ul>

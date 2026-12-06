@@ -78,3 +78,8 @@ caption { text-align:left; font-weight:600; margin-bottom:.4rem; }
   .blog-page,.entry { display:block; padding:0; border:0; }
   .prose { font-size:10pt; }
 }
+
+.language-picker { display:flex; gap:1rem; margin:.75rem 0 1.25rem; font-size:.94rem; }
+.language-picker a { padding:.25rem 0; }
+.language-picker [aria-current] { font-weight:700; color:var(--ink); }
+:lang(en) > .prose, .entry:lang(en) .prose { word-break:normal; }

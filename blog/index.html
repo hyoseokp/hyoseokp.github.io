@@ -1,9 +1,11 @@
 ---
 layout: blog
 title: Blog
+lang: ko
 permalink: /blog/
+alternate: /en/blog/
 ---
-{% assign latest = site.posts | first %}
+{% assign latest = site.posts | where_exp: 'item', "item.lang != 'en'" | first %}
 {% if latest %}
   {% include blog-entry.html entry=latest body=latest.content %}
 {% endif %}

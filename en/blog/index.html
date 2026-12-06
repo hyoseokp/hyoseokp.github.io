@@ -1,0 +1,11 @@
+---
+layout: blog
+title: Blog
+lang: en
+permalink: /en/blog/
+alternate: /blog/
+---
+{% assign latest = site.posts | where: 'lang', 'en' | first %}
+{% if latest %}
+  {% include blog-entry.html entry=latest body=latest.content %}
+{% endif %}
