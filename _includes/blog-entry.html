@@ -1,8 +1,8 @@
-{% assign entry = include.entry %}{% assign lang = entry.lang | default: 'ko' %}
+{% assign entry = include.entry %}{% assign publication_day = entry.publication_day | default: entry.date %}{% assign lang = entry.lang | default: 'ko' %}
 <article class="entry" lang="{{ entry.lang | default: 'ko' | escape }}">
   <header class="entry-header">
     <div class="dateline">
-      <time datetime="{{ entry.date | date: '%Y-%m-%d' }}">{% if lang == 'en' %}{{ entry.date | date: '%B %-d, %Y' }}{% else %}{{ entry.date | date: '%Y년 %m월 %d일' }}{% endif %}</time>
+      <time datetime="{{ publication_day | date: '%Y-%m-%d' }}">{% if lang == 'en' %}{{ publication_day | date: '%B %-d, %Y' }}{% else %}{{ publication_day | date: '%Y년 %m월 %d일' }}{% endif %}</time>
       {% if entry.topic %}<span>{{ entry.topic | escape }}</span>{% endif %}
     </div>
     <h1><a href="{{ entry.url | relative_url }}">{{ entry.title | escape }}</a></h1>
