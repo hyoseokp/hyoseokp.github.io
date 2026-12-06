@@ -17,6 +17,9 @@
       <li><a href="#section-{{ forloop.index }}">{{ chapter | escape }}</a></li>
       {% endfor %}
     </ol>
+    {% if entry.url == '/blog/szabo-satoshi/' or entry.url == '/en/blog/szabo-satoshi/' %}
+    <a href="#case-study-guide">{% if lang == 'en' %}Guide to the 14 parts of CoinControversy{% else %}CoinControversy 14개 논점 대조표{% endif %}</a>
+    {% endif %}
     <a href="#references">{% if lang == 'en' %}References and primary sources{% else %}참고문헌 및 원사료{% endif %}</a>
   </details>
   {% endif %}
@@ -25,7 +28,8 @@
   </div>
   <footer>
     {% if entry.url == '/blog/szabo-satoshi/' or entry.url == '/en/blog/szabo-satoshi/' %}
-    <a href="{{ '/blog/szabo-satoshi/proof/revision-3/proof.zip' | relative_url }}">{% if lang == 'en' %}Current edition and timestamp proof (ZIP){% else %}현행판 원문·타임스탬프 증명서 (ZIP){% endif %}</a> ·
+    <a href="{{ '/blog/szabo-satoshi/proof/revision-4/proof.zip' | relative_url }}">{% if lang == 'en' %}Current edition and timestamp proof (ZIP){% else %}현행판 원문·타임스탬프 증명서 (ZIP){% endif %}</a> ·
+    <a href="{{ '/blog/szabo-satoshi/proof/revision-3/proof.zip' | relative_url }}">{% if lang == 'en' %}Third timestamped edition (ZIP){% else %}제3판 원문·타임스탬프 증명서 (ZIP){% endif %}</a> ·
     <a href="{{ '/blog/szabo-satoshi/proof/revision-2/proof.zip' | relative_url }}">{% if lang == 'en' %}Second timestamped edition (ZIP){% else %}제2판 원문·타임스탬프 증명서 (ZIP){% endif %}</a> ·
     <a href="{{ '/blog/szabo-satoshi/proof/proof.zip' | relative_url }}">{% if lang == 'en' %}First timestamped edition (ZIP){% else %}최초 인증 판본 (ZIP){% endif %}</a> ·
     {% endif %}
