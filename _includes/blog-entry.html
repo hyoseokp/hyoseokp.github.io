@@ -25,7 +25,8 @@
   </div>
   <footer>
     {% if entry.url == '/blog/szabo-satoshi/' or entry.url == '/en/blog/szabo-satoshi/' %}
-    <a href="{{ '/blog/szabo-satoshi/proof/proof.zip' | relative_url }}">{% if lang == 'en' %}December 2026 originals and timestamp proof (ZIP){% else %}2026년 12월 원본·타임스탬프 증명서 (ZIP){% endif %}</a> ·
+    <a href="{{ '/blog/szabo-satoshi/proof/revision-2/proof.zip' | relative_url }}">{% if lang == 'en' %}Revised edition and timestamp proof (ZIP){% else %}개정판 원문·타임스탬프 증명서 (ZIP){% endif %}</a> ·
+    <a href="{{ '/blog/szabo-satoshi/proof/proof.zip' | relative_url }}">{% if lang == 'en' %}First timestamped edition (ZIP){% else %}최초 인증 판본 (ZIP){% endif %}</a> ·
     {% endif %}
     <a href="#reading">{% if lang == 'en' %}Back to top ↑{% else %}맨 위로 ↑{% endif %}</a></footer>
 </article>
