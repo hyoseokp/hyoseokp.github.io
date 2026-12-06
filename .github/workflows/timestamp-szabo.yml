@@ -1,0 +1,153 @@
+name: Timestamp the December 2026 Szabo article
+on:
+  push:
+    branches: [proof/szabo-december-2026-revision-7]
+    paths: [.github/workflows/timestamp-szabo.yml]
+permissions:
+  contents: read
+jobs:
+  stamp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: adbffa0ce673a7df95d21fea5e87b78bd804cf33
+          persist-credentials: false
+      - name: Stamp and verify the publication manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir proof
+          sha256sum -- _posts/2026-12-06-szabo-satoshi.html _posts/2026-12-06-szabo-satoshi-en.html blog/szabo-satoshi/article.pdf en/blog/szabo-satoshi/article.pdf > proof/SHA256SUMS
+          sha256sum -c proof/SHA256SUMS
+          cd proof
+          openssl ts -query -data SHA256SUMS -sha256 -cert -out request.tsq
+          curl -fsSL --retry 2 --retry-all-errors --max-time 20 -H 'Content-Type: application/timestamp-query' --data-binary @request.tsq https://freetsa.org/tsr -o timestamp.tsr
+          curl -fsSL --retry 2 --max-time 20 https://freetsa.org/files/cacert.pem -o freetsa-ca.pem
+          pin=2151b61137ffa86bf664691ba67e7da0b19f98c758e3d228d5d8ebf27e044438
+          pem=$(sha256sum freetsa-ca.pem | cut -d' ' -f1)
+          der=$(openssl x509 -in freetsa-ca.pem -outform DER | sha256sum | cut -d' ' -f1)
+          if [[ "$pem" != "$pin" && "$der" != "$pin" ]]; then echo "Unexpected root certificate"; exit 1; fi
+          openssl ts -verify -in timestamp.tsr -queryfile request.tsq -CAfile freetsa-ca.pem
+          openssl ts -verify -in timestamp.tsr -data SHA256SUMS -CAfile freetsa-ca.pem
+          openssl ts -reply -in timestamp.tsr -text > timestamp.txt
+          cat timestamp.txt
+          for f in SHA256SUMS timestamp.tsr freetsa-ca.pem timestamp.txt; do
+            printf 'PROOF:%s:%s\n' "$f" "$(base64 -w0 "$f")"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: szabo-timestamp
+          path: proof/
+          retention-days: 7
+  verify-pages:
+    needs: stamp
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: szabo-timestamp
+          path: proof
+      - name: Check deployed articles and verification bundles
+        shell: bash
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from html import unescape
+          from urllib.request import Request, urlopen
+          from io import BytesIO
+          from zipfile import ZipFile
+          from pathlib import Path
+          from hashlib import sha256
+          import re
+          import time
+          host = "https://hyoseokp.github.io"
+          checksums = Path("proof/SHA256SUMS").read_bytes()
+          manifest = {s.split("  ")[1]: s.split("  ")[0] for s in checksums.decode().splitlines()}
+          proofpaths = ["/blog/szabo-satoshi/proof/" + p + "proof.zip" for p in ("", "revision-2/", "revision-3/", "revision-4/", "revision-5/", "revision-6/", "revision-7/")]
+          timestamp = Path("proof/timestamp.tsr").read_bytes()
+          class Article(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.active = False
+                  self.ended = False
+                  self.heading = []
+                  self.ids = set()
+                  self.links = []
+              def handle_starttag(self, tag, attrs):
+                  att = dict(attrs)
+                  self.ids.add(att.get("id"))
+                  if tag == "a":
+                      self.links.append(att.get("href"))
+                  if tag in ("h1", "h2") and not self.ended:
+                      self.active = True
+              def handle_endtag(self, tag):
+                  if self.active and tag in ("h1", "h2"):
+                      self.active, self.ended = False, True
+              def handle_data(self, data):
+                  if self.active:
+                      self.heading.append(data)
+          def get(path):
+              with urlopen(Request(host+path+"?edition="+str(int(time.time())), headers={"User-Agent":"GitHubActions-page-check"}), timeout=8) as response:
+                  assert response.status == 200
+                  return response.read()
+          def page(path):
+              obj = Article()
+              obj.source = get(path).decode("utf8")
+              obj.feed(obj.source)
+              return obj
+          def check():
+              for path in ("/blog/szabo-satoshi/", "/en/blog/szabo-satoshi/"):
+                  obj = page(path)
+                  assert "case-study-guide" in obj.ids and "#case-study-guide" in obj.links and set(proofpaths).issubset(obj.links), f"Awaiting latest body and footer at {path}"
+                  assert all("section-"+str(k) in obj.ids and "#section-"+str(k) in obj.links for k in range(1,8))
+                  appendix = obj.source.split('id="case-study-guide"',1)[1].split("</section>",1)[0]
+                  body = appendix.split("<tbody>",1)[1].split("</tbody>",1)[0]
+                  assert len(re.findall(r'<tr(?:\s|>)',body)) == 14
+                  source_name = "_posts/2026-12-06-szabo-satoshi"+("-en" if path.startswith("/en/") else "")+".html"
+                  frozen_url = "https://raw.githubusercontent.com/hyoseokp/hyoseokp.github.io/adbffa0ce673a7df95d21fea5e87b78bd804cf33/"+source_name
+                  with urlopen(frozen_url, timeout=8) as response:
+                      frozen = response.read()
+                  assert sha256(frozen).hexdigest() == manifest[source_name]
+                  frozen = frozen.decode("utf8").split("---",2)[2]
+                  published = obj.source.split('<div class="prose">',1)[1].split("<footer>",1)[0]
+                  def paragraphs(source):
+                      nodes = re.findall(r'<(h2|h3|p|td|th|li|figcaption)(?:\s[^>]*)?>(.*?)</\1>',source,re.S)
+                      return [(tag," ".join(unescape(re.sub("<[^>]*>","",content)).split())) for tag,content in nodes]
+                  expected = paragraphs(frozen)
+                  assert len(expected) > 50 and paragraphs(published) == expected, "Published text differs from the signed replacement"
+                  frozen_obj = Article()
+                  frozen_obj.feed(frozen)
+                  assert frozen_obj.ids <= obj.ids
+                  unresolved = [a for a in frozen_obj.links if a and a.startswith("#") and a[1:] not in obj.ids]
+                  assert not unresolved, unresolved
+                  print(f"PAGE {path} HTTP 200 heading={''.join(obj.heading)} matched_text_blocks={len(expected)} appendix_rows=14 sections=7 footer=true")
+              for path in ("/blog/", "/"):
+                  obj = page(path)
+                  print(f"PAGE {path} HTTP 200 heading={''.join(obj.heading)}")
+              for path in proofpaths:
+                  with ZipFile(BytesIO(get(path))) as z:
+                      assert z.testzip() is None and len(z.read("timestamp.tsr")) > 0, path
+                      if path == proofpaths[-1]:
+                          assert z.read("SHA256SUMS") == checksums and z.read("timestamp.tsr") == timestamp
+                          for name, digest in manifest.items():
+                              assert sha256(z.read(name)).hexdigest() == digest
+                      print("PROOFPAGE "+path+" valid ZIP")
+              for name, digest in manifest.items():
+                  if name.endswith(".pdf"):
+                      assert sha256(get("/"+name)).hexdigest() == digest
+                      print("PUBLICPDF /"+name+" SHA-256 verified")
+          for attempt in range(60):
+              try:
+                  check()
+                  break
+              except Exception as error:
+                  if attempt == 59:
+                      raise
+                  print(str(error), flush=True)
+                  time.sleep(8)
+          PY
