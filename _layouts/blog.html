@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="{{ page.lang | default: 'ko' | escape }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | escape }} · Hyoseok Park</title>
+  {% if page.description %}<meta name="description" content="{{ page.description | escape }}">{% endif %}
+  <link rel="canonical" href="https://hyoseokp.github.io{{ page.url }}">
+  <link rel="stylesheet" href="{{ '/assets/blog.css' | relative_url }}">
+</head>
+<body>
+  <a class="skip" href="#reading">본문으로</a>
+  <div class="blog-page">
+    <aside class="sidebar">
+      <a class="owner" href="{{ '/' | relative_url }}" lang="en">Hyoseok Park</a>
+      <nav class="site-links" aria-label="사이트 메뉴">
+        <a href="{{ '/' | relative_url }}" lang="en">Home</a>
+        <a href="{{ '/blog/' | relative_url }}" class="blog-link" {% if page.url == '/blog/' %}aria-current="page"{% else %}aria-current="location"{% endif %} lang="en">Blog</a>
+      </nav>
+      <details class="archive" open>
+        <summary>글 보관함</summary>
+        {% assign years = site.posts | group_by_exp: 'post', "post.date | date: '%Y'" %}
+        {% for year in years %}
+        <p class="archive-year">{{ year.name }}</p>
+        <ul>
+          {% for item in year.items %}
+          <li><a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title | escape }}</a></li>
+          {% endfor %}
+        </ul>
+        {% endfor %}
+      </details>
+    </aside>
+    <main id="reading" tabindex="-1">
+      {{ content }}
+    </main>
+  </div>
+</body>
+</html>

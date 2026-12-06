@@ -1,0 +1,9 @@
+---
+layout: blog
+title: Blog
+permalink: /blog/
+---
+{% assign latest = site.posts | first %}
+{% if latest %}
+  {% include blog-entry.html entry=latest body=latest.content %}
+{% endif %}

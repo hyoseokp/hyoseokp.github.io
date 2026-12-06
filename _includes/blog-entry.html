@@ -1,0 +1,27 @@
+{% assign entry = include.entry %}
+<article class="entry" lang="{{ entry.lang | default: 'ko' | escape }}">
+  <header class="entry-header">
+    <div class="dateline">
+      <time datetime="{{ entry.date | date: '%Y-%m-%d' }}">{{ entry.date | date: '%Y년 %m월 %d일' }}</time>
+      {% if entry.topic %}<span>{{ entry.topic | escape }}</span>{% endif %}
+    </div>
+    <h1><a href="{{ entry.url | relative_url }}">{{ entry.title | escape }}</a></h1>
+    {% if entry.subtitle %}<p class="subtitle">{{ entry.subtitle | escape }}</p>{% endif %}
+    {% if entry.pdf %}<a class="pdf-link" href="{{ entry.pdf | relative_url }}">원문 PDF</a>{% endif %}
+  </header>
+  {% if entry.chapters %}
+  <details class="contents">
+    <summary>목차</summary>
+    <ol>
+      {% for chapter in entry.chapters %}
+      <li><a href="#section-{{ forloop.index }}">{{ chapter | escape }}</a></li>
+      {% endfor %}
+    </ol>
+    <a href="#references">참고문헌 및 원사료</a>
+  </details>
+  {% endif %}
+  <div class="prose">
+    {{ include.body }}
+  </div>
+  <footer><a href="#reading">맨 위로 ↑</a></footer>
+</article>
