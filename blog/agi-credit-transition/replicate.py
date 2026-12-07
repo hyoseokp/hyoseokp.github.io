@@ -1,4 +1,4 @@
-"""Reproduce the numbers in 'Can AGI adoption outrun income recovery?'
+"""Reproduce four output paths and five adoption-duration thresholds from the AGI credit essay.
 Run: python replicate.py
 Requires Python 3, NumPy and SciPy. Writes paths.csv in the current directory.
 Times are years from 10% adoption. Output is indexed to 100 before adoption.
